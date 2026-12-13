@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title><link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script></head>
+<body><main><h2>🛠 ANIME WORLD Admin</h2><div id="a">Loading...</div></main><script>
+firebase.initializeApp(FIREBASE_CONFIG);const auth=firebase.auth(),db=firebase.firestore(),a=document.getElementById("a");
+auth.onAuthStateChanged(async u=>{if(!u||!ADMIN_EMAILS.includes(u.email)){a.innerHTML="⛔ Access denied. Admin account se login karo.";return}
+const [us,rv,an]=await Promise.all([db.collection("users").limit(100).get(),db.collection("reviews").orderBy("reported","desc").limit(50).get(),db.collection("custom_anime").limit(50).get()]);
+a.innerHTML=`<div class=box>👥 Users: ${us.size} | 📝 Reviews: ${rv.size} | 🎌 Custom anime: ${an.size}</div>
+<h2>Add Custom Anime</h2><input id=t placeholder="Title"><input id=im placeholder="Poster URL"><input id=ln placeholder="Licensed episode/stream URL"><textarea id=sy placeholder="Synopsis"></textarea><button onclick="add()">Add</button>
+<h2>Reviews (reported first)</h2>${rv.docs.map(d=>{const r=d.data();return `<div class=box>🚩${r.reported||0} <b>${r.name}</b>: ${r.text.replace(/</g,"&lt;")}<br><button onclick="db.collection('reviews').doc('${d.id}').delete().then(()=>location.reload())">Delete</button></div>`}).join("")}
+<h2>Users</h2>${us.docs.map(d=>`<div class=box>${d.data().name||""} — ${d.data().email||""}</div>`).join("")}
+<h2>Notifications</h2><p>Firebase Console > Messaging se push bhejo.</p><h2>Ads / Analytics</h2><p>AdMob & AdSense dashboard me real impressions/revenue dikhega.</p>`;
+window.add=async()=>{await db.collection("custom_anime").add({title:t.value,img:im.value,link:ln.value,synopsis:sy.value,t:Date.now()});location.reload()}});
+</script></body></html>
